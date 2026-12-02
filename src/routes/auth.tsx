@@ -34,13 +34,13 @@ function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/app" });
+        navigate({ to: "/" });
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email, password, options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        if (data.session) navigate({ to: "/app" });
+        if (data.session) navigate({ to: "/" });
         else setMsg({ kind: "ok", text: "Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre." });
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -65,7 +65,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/app" });
+    navigate({ to: "/" });
   }
 
   const title = mode === "signin" ? "Entrar" : mode === "signup" ? "Criar conta" : "Recuperar senha";
