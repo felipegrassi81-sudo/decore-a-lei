@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent } from "react";
-import { BookOpen, Cloud, CloudOff, LogOut, Moon, RefreshCw, Sparkles, Sun } from "lucide-react";
+import { BookOpen, Cloud, CloudOff, Leaf, LogOut, Moon, Palette, RefreshCw, Sparkles, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { useDecore } from "@/context/decore-context";
 import { useTheme, type ThemeMode } from "@/context/theme-context";
@@ -150,6 +150,18 @@ export function SettingsView() {
                 label: "Meia-Noite (OLED)",
                 desc: "Preto profundo de alto contraste",
                 icon: <Sparkles size={18} />,
+              },
+              {
+                id: "emerald",
+                label: "Foco Esmeralda",
+                desc: "Verde escuro calmo e elegante",
+                icon: <Leaf size={18} />,
+              },
+              {
+                id: "nord",
+                label: "Nórdico (Nord)",
+                desc: "Azul-acinzentado suave",
+                icon: <Palette size={18} />,
               },
             ] as Array<{ id: ThemeMode; label: string; desc: string; icon: JSX.Element }>
           ).map((opt) => {

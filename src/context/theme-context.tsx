@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type ThemeMode = "light" | "dark" | "sepia" | "midnight";
+export type ThemeMode = "light" | "dark" | "sepia" | "midnight" | "emerald" | "nord";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -9,7 +9,8 @@ interface ThemeContextValue {
 }
 
 const STORAGE_KEY = "decore-theme";
-const VALID_THEMES: ThemeMode[] = ["light", "dark", "sepia", "midnight"];
+const VALID_THEMES: ThemeMode[] = ["light", "dark", "sepia", "midnight", "emerald", "nord"];
+const DARK_THEMES: ThemeMode[] = ["dark", "midnight", "emerald", "nord"];
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
@@ -33,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
-    if (theme === "dark" || theme === "midnight") {
+    if (DARK_THEMES.includes(theme)) {
       root.classList.add("dark");
     } else {
       root.classList.remove("dark");
@@ -47,7 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = (next: ThemeMode) => setThemeState(next);
   const toggleTheme = () =>
-    setThemeState((prev) => (prev === "dark" || prev === "midnight" ? "light" : "dark"));
+    setThemeState((prev) => (DARK_THEMES.includes(prev) ? "light" : "dark"));
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

@@ -273,6 +273,72 @@
   --text-muted: oklch(0.64 0.025 258);
 }
 
+[data-theme="emerald"] {
+  color-scheme: dark;
+  --background: oklch(0.14 0.025 165);
+  --foreground: oklch(0.95 0.01 160);
+  --card: oklch(0.19 0.028 165);
+  --card-foreground: oklch(0.95 0.01 160);
+  --popover: oklch(0.19 0.028 165);
+  --popover-foreground: oklch(0.95 0.01 160);
+  --primary: oklch(0.68 0.16 160);
+  --primary-foreground: oklch(0.14 0.025 165);
+  --secondary: oklch(0.24 0.03 165);
+  --secondary-foreground: oklch(0.95 0.01 160);
+  --muted: oklch(0.24 0.03 165);
+  --muted-foreground: oklch(0.7 0.03 162);
+  --accent: oklch(0.26 0.04 162);
+  --accent-foreground: oklch(0.95 0.01 160);
+  --border: oklch(0.95 0.02 160 / 12%);
+  --input: oklch(0.95 0.02 160 / 16%);
+  --ring: oklch(0.68 0.16 160);
+  --sidebar: oklch(0.17 0.026 165);
+  --sidebar-foreground: oklch(0.95 0.01 160);
+  --sidebar-border: oklch(0.95 0.02 160 / 12%);
+
+  --bg-app: oklch(0.14 0.025 165);
+  --bg-surface: oklch(0.19 0.028 165);
+  --bg-subtle: oklch(0.23 0.03 165);
+  --bg-subtle-soft: oklch(0.21 0.028 165);
+  --bg-hover: oklch(0.27 0.035 165);
+  --text-primary: oklch(0.95 0.01 160);
+  --text-secondary: oklch(0.82 0.025 162);
+  --text-muted: oklch(0.67 0.03 162);
+}
+
+[data-theme="nord"] {
+  color-scheme: dark;
+  --background: oklch(0.22 0.022 245);
+  --foreground: oklch(0.94 0.01 240);
+  --card: oklch(0.26 0.025 245);
+  --card-foreground: oklch(0.94 0.01 240);
+  --popover: oklch(0.26 0.025 245);
+  --popover-foreground: oklch(0.94 0.01 240);
+  --primary: oklch(0.74 0.1 215);
+  --primary-foreground: oklch(0.2 0.022 245);
+  --secondary: oklch(0.31 0.026 245);
+  --secondary-foreground: oklch(0.94 0.01 240);
+  --muted: oklch(0.31 0.026 245);
+  --muted-foreground: oklch(0.73 0.02 240);
+  --accent: oklch(0.33 0.035 230);
+  --accent-foreground: oklch(0.94 0.01 240);
+  --border: oklch(0.9 0.02 240 / 13%);
+  --input: oklch(0.9 0.02 240 / 17%);
+  --ring: oklch(0.74 0.1 215);
+  --sidebar: oklch(0.24 0.023 245);
+  --sidebar-foreground: oklch(0.94 0.01 240);
+  --sidebar-border: oklch(0.9 0.02 240 / 13%);
+
+  --bg-app: oklch(0.22 0.022 245);
+  --bg-surface: oklch(0.26 0.025 245);
+  --bg-subtle: oklch(0.3 0.026 245);
+  --bg-subtle-soft: oklch(0.28 0.025 245);
+  --bg-hover: oklch(0.34 0.028 245);
+  --text-primary: oklch(0.94 0.01 240);
+  --text-secondary: oklch(0.83 0.018 240);
+  --text-muted: oklch(0.7 0.02 240);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
