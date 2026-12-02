@@ -31,3 +31,5 @@ use the editor.
 
 ## DECORE A LEI legacy app
 - The original vanilla JS app lives in public/decore/ and is mounted by src/routes/index.tsx (markup in src/legacy/body.html, scripts injected in order, then DOMContentLoaded dispatched). Why: faithful migration of a 145 KB imperative app and ~16 MB of law/question data without bundling it.
+- Legacy app now lives at /app under _authenticated; / redirects there. Cloud sync (src/lib/cloud-sync.ts) stores the app's exportBackup() JSON in public.user_backups (one row per user), pulled before boot and pushed debounced after every DecoreDB write. Why: reuse the app's own backup format without rewriting its IndexedDB layer.
+- Sign-out does a full page reload to /auth. Why: the legacy app keeps global in-memory state that React cannot tear down.
