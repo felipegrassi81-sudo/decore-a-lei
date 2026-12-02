@@ -14,20 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      user_backups: {
+      study_attempts: {
         Row: {
+          attempted_at: string
+          created_at: string
           data: NonNullable<Json>
+          id: string
+          question_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at: string
+          created_at?: string
+          data: NonNullable<Json>
+          id?: string
+          question_id: string
+          user_id?: string
+        }
+        Update: {
+          attempted_at?: string
+          created_at?: string
+          data?: NonNullable<Json>
+          id?: string
+          question_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      study_state: {
+        Row: {
+          custom_questions: NonNullable<Json>
+          favorites: NonNullable<Json>
+          prefs: NonNullable<Json>
+          sessions: NonNullable<Json>
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
-          data?: NonNullable<Json>
+          custom_questions?: NonNullable<Json>
+          favorites?: NonNullable<Json>
+          prefs?: NonNullable<Json>
+          sessions?: NonNullable<Json>
           updated_at?: string
-          user_id: string
+          user_id?: string
         }
         Update: {
-          data?: NonNullable<Json>
+          custom_questions?: NonNullable<Json>
+          favorites?: NonNullable<Json>
+          prefs?: NonNullable<Json>
+          sessions?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -38,7 +75,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      merge_study_state: { Args: { _base: Json; _next: Json }; Returns: Json }
     }
     Enums: {
       [_ in never]: never
