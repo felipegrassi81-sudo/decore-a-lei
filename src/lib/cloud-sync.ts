@@ -1,11 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
 import { DEFAULT_PREFS, DecoreDB } from "@/lib/decore-db";
 import type { AttemptRecord, FavoriteRow, Question, SavedSession, UserPrefs } from "@/types/decore";
 
 const OWNER_KEY = "decore_a_lei_cloud_owner_v1";
-const PAGE_SIZE = 1000;
-const BATCH_SIZE = 200;
 
 export interface StudySnapshot {
   attempts: AttemptRecord[];
@@ -14,6 +11,16 @@ export interface StudySnapshot {
   customQuestions: Question[];
   prefs: UserPrefs;
 }
+
+interface UserBackupRow {
+  user_id: string;
+  data: Partial<StudySnapshot> | null;
+  updated_at?: string;
+}
+
+// `user_backups` is the table provisioned in Supabase (`drizzle/migrations/0000_create_user_backups.sql`).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const userBackupsTable = () => (supabase as any).from("user_backups");
 
 export function stripSensitivePrefs(prefs: UserPrefs): UserPrefs {
   return { ...prefs, aiApiKey: "" };
@@ -104,44 +111,80 @@ export function mergeStudySnapshots(local: StudySnapshot, cloud: StudySnapshot):
   };
 }
 
-export async function fetchAllCloudAttempts(userId: string): Promise<AttemptRecord[]> {
-  const all: AttemptRecord[] = [];
-  let from = 0;
-  while (true) {
-    const { data, error } = await supabase
-      .from("study_attempts")
-      .select("data")
-      .eq("user_id", userId)
-      .order("attempted_at", { ascending: true })
-      .range(from, from + PAGE_SIZE - 1);
-    if (error) throw error;
-    const rows = data ?? [];
-    for (const row of rows) {
-      all.push(row.data as unknown as AttemptRecord);
-    }
-    if (rows.length < PAGE_SIZE) break;
-    from += PAGE_SIZE;
+async function fetchBackupRow(userId: string): Promise<{ exists: boolean; snapshot: StudySnapshot }> {
+  const { data, error } = (await userBackupsTable()
+    .select("data")
+    .eq("user_id", userId)
+    .maybeSingle()) as { data: UserBackupRow | null; error: Error | null };
+
+  if (error) throw error;
+
+  const raw = data?.data;
+  if (!raw || typeof raw !== "object") {
+    return {
+      exists: Boolean(data),
+      snapshot: {
+        attempts: [],
+        sessions: [],
+        favorites: [],
+        customQuestions: [],
+        prefs: { ...DEFAULT_PREFS, aiApiKey: "" },
+      },
+    };
   }
-  return all;
+
+  return {
+    exists: true,
+    snapshot: {
+      attempts: Array.isArray(raw.attempts) ? raw.attempts : [],
+      sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+      favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
+      customQuestions: Array.isArray(raw.customQuestions) ? raw.customQuestions : [],
+      prefs:
+        raw.prefs && typeof raw.prefs === "object" && !Array.isArray(raw.prefs)
+          ? { ...DEFAULT_PREFS, ...raw.prefs, aiApiKey: "" }
+          : { ...DEFAULT_PREFS, aiApiKey: "" },
+    },
+  };
+}
+
+async function saveBackupSnapshot(userId: string, snapshot: StudySnapshot): Promise<void> {
+  const cleanAttempts = snapshot.attempts.map(({ attemptId: _omit, ...rest }) => rest);
+  const payload: StudySnapshot = {
+    attempts: cleanAttempts,
+    sessions: snapshot.sessions,
+    favorites: snapshot.favorites,
+    customQuestions: snapshot.customQuestions,
+    prefs: stripSensitivePrefs(snapshot.prefs),
+  };
+
+  const { error } = (await userBackupsTable().upsert(
+    {
+      user_id: userId,
+      data: payload,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" }
+  )) as { error: Error | null };
+
+  if (error) throw error;
+}
+
+export async function fetchAllCloudAttempts(userId: string): Promise<AttemptRecord[]> {
+  const { snapshot } = await fetchBackupRow(userId);
+  return snapshot.attempts;
 }
 
 export async function pushAttemptsToCloud(userId: string, attempts: AttemptRecord[]): Promise<void> {
   if (attempts.length === 0) return;
-  for (let i = 0; i < attempts.length; i += BATCH_SIZE) {
-    const chunk = attempts.slice(i, i + BATCH_SIZE).map((a) => {
-      const { attemptId: _omit, ...clean } = a;
-      return {
-        user_id: userId,
-        question_id: clean.questionId,
-        attempted_at: clean.timestamp,
-        data: clean as unknown as NonNullable<Json>,
-      };
-    });
-    const { error } = await supabase
-      .from("study_attempts")
-      .upsert(chunk, { onConflict: "user_id,question_id,attempted_at", ignoreDuplicates: true });
-    if (error) throw error;
-  }
+  const { snapshot } = await fetchBackupRow(userId);
+  const existingMap = new Map<string, AttemptRecord>();
+  for (const a of snapshot.attempts) existingMap.set(attemptKey(a), a);
+  for (const a of attempts) existingMap.set(attemptKey(a), a);
+  const mergedAttempts = Array.from(existingMap.values()).sort((a, b) =>
+    a.timestamp.localeCompare(b.timestamp)
+  );
+  await saveBackupSnapshot(userId, { ...snapshot, attempts: mergedAttempts });
 }
 
 export async function fetchCloudState(userId: string): Promise<{
@@ -151,26 +194,13 @@ export async function fetchCloudState(userId: string): Promise<{
   customQuestions: Question[];
   prefs: Partial<UserPrefs>;
 }> {
-  const { data, error } = await supabase
-    .from("study_state")
-    .select("sessions, favorites, custom_questions, prefs")
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) {
-    return { exists: false, sessions: [], favorites: [], customQuestions: [], prefs: {} };
-  }
+  const { exists, snapshot } = await fetchBackupRow(userId);
   return {
-    exists: true,
-    sessions: Array.isArray(data.sessions) ? (data.sessions as unknown as SavedSession[]) : [],
-    favorites: Array.isArray(data.favorites) ? (data.favorites as unknown as FavoriteRow[]) : [],
-    customQuestions: Array.isArray(data.custom_questions)
-      ? (data.custom_questions as unknown as Question[])
-      : [],
-    prefs:
-      data.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs)
-        ? (data.prefs as unknown as Partial<UserPrefs>)
-        : {},
+    exists,
+    sessions: snapshot.sessions,
+    favorites: snapshot.favorites,
+    customQuestions: snapshot.customQuestions,
+    prefs: snapshot.prefs,
   };
 }
 
@@ -183,18 +213,14 @@ export async function pushStateToCloud(
     prefs: UserPrefs;
   }
 ): Promise<void> {
-  const { error } = await supabase.from("study_state").upsert(
-    {
-      user_id: userId,
-      sessions: state.sessions as unknown as NonNullable<Json>,
-      favorites: state.favorites as unknown as NonNullable<Json>,
-      custom_questions: state.customQuestions as unknown as NonNullable<Json>,
-      prefs: stripSensitivePrefs(state.prefs) as unknown as NonNullable<Json>,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" }
-  );
-  if (error) throw error;
+  const { snapshot } = await fetchBackupRow(userId);
+  await saveBackupSnapshot(userId, {
+    attempts: snapshot.attempts,
+    sessions: state.sessions,
+    favorites: state.favorites,
+    customQuestions: state.customQuestions,
+    prefs: state.prefs,
+  });
 }
 
 export function getStoredCloudOwner(): string | null {
@@ -233,19 +259,10 @@ export async function syncWithCloud(userId: string): Promise<{
   const previousOwner = getStoredCloudOwner();
   const sameOrAnonymousLocal = !previousOwner || previousOwner === userId;
 
-  const [cloudAttempts, cloudState, local] = await Promise.all([
-    fetchAllCloudAttempts(userId),
-    fetchCloudState(userId),
+  const [{ exists: cloudExists, snapshot: cloudSnapshot }, local] = await Promise.all([
+    fetchBackupRow(userId),
     getLocalSnapshot(),
   ]);
-
-  const cloudSnapshot: StudySnapshot = {
-    attempts: cloudAttempts,
-    sessions: cloudState.sessions,
-    favorites: cloudState.favorites,
-    customQuestions: cloudState.customQuestions,
-    prefs: { ...DEFAULT_PREFS, ...cloudState.prefs, aiApiKey: "" },
-  };
 
   if (!sameOrAnonymousLocal) {
     await DecoreDB.replaceStudyData(cloudSnapshot);
@@ -254,11 +271,8 @@ export async function syncWithCloud(userId: string): Promise<{
   }
 
   const { merged, localOnlyAttempts, stateNeedsPush } = mergeStudySnapshots(local, cloudSnapshot);
-  if (localOnlyAttempts.length > 0) {
-    await pushAttemptsToCloud(userId, localOnlyAttempts);
-  }
-  if (!cloudState.exists || stateNeedsPush) {
-    await pushStateToCloud(userId, merged);
+  if (!cloudExists || localOnlyAttempts.length > 0 || stateNeedsPush) {
+    await saveBackupSnapshot(userId, merged);
   }
   await DecoreDB.replaceStudyData(merged);
   setStoredCloudOwner(userId);
