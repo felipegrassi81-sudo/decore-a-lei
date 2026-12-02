@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## DECORE A LEI legacy app
+- The original vanilla JS app lives in public/decore/ and is mounted by src/routes/index.tsx (markup in src/legacy/body.html, scripts injected in order, then DOMContentLoaded dispatched). Why: faithful migration of a 145 KB imperative app and ~16 MB of law/question data without bundling it.

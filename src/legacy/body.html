@@ -1,0 +1,167 @@
+  <div id="app" class="app-shell">
+    <!-- SIDEBAR RECOLHÍVEL -->
+    <aside id="sidebar" class="sidebar" aria-label="Menu principal">
+      <div class="sidebar-header">
+        <div class="brand" id="brandHome" title="Voltar ao Dashboard">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v18"/>
+              <path d="M5 7h14"/>
+              <path d="M5 7l-2 6a4 4 0 0 0 8 0l-2-6"/>
+              <path d="M19 7l-2 6a4 4 0 0 0 8 0l-2-6" transform="translate(-4 0)"/>
+              <path d="M8 21h8"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">DECORE A LEI</span>
+            <span class="brand-tagline">Lei Seca de Alto Nível</span>
+          </div>
+        </div>
+        <button id="btnToggleSidebar" class="icon-btn" title="Recolher menu" aria-label="Recolher menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-view="resolver">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+          <span class="nav-label">Iniciar questões</span>
+        </button>
+
+        <button class="nav-item" data-view="artigos">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></span>
+          <span class="nav-label">Selecionar artigos</span>
+        </button>
+
+        <button class="nav-item" data-view="treinamentos">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="nav-label">Meus treinamentos</span>
+        </button>
+
+        <button class="nav-item" data-view="revisao">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></span>
+          <span class="nav-label">Revisar erradas</span>
+          <span class="nav-badge badge-danger" id="badgeWrongCount" style="display:none;">0</span>
+        </button>
+
+        <button class="nav-item" data-view="atencao">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+          <span class="nav-label">Onde prestar atenção</span>
+          <span class="nav-badge badge-warn" id="badgeAttentionCount" style="display:none;">0</span>
+        </button>
+
+        <button class="nav-item" data-view="ia">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></span>
+          <span class="nav-label">Questões por IA</span>
+        </button>
+
+        <button class="nav-item" data-view="estatisticas">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+          <span class="nav-label">Estatísticas</span>
+        </button>
+
+        <button class="nav-item" data-view="auditoria">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+          <span class="nav-label">Auditoria e Procedência</span>
+        </button>
+
+        <button class="nav-item" data-view="favoritos">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span class="nav-label">Favoritos</span>
+          <span class="nav-badge badge-neutral" id="badgeFavCount" style="display:none;">0</span>
+        </button>
+
+        <button class="nav-item" data-view="configuracoes">
+          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+          <span class="nav-label">Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="bank-pill" id="sidebarBankInfo">
+          <span class="status-dot"></span>
+          <span class="nav-label" id="sidebarBankText">Carregando banco...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- OVERLAY MOBILE -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnMobileMenu" class="icon-btn mobile-only" aria-label="Abrir menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="topbarTitle" class="topbar-title">Dashboard</h1>
+            <p id="topbarSubtitle" class="topbar-subtitle">Treine a lei. Domine os detalhes. Acerte na prova.</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="btn btn-ghost btn-sm" id="btnOpenVadeMecum">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Ler Legislação</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btnQuickStartArticles">
+            <span>Selecionar Artigos</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTEÚDO DINÂMICO DAS 10 ABAS -->
+      <main id="mainContent" class="main-content" role="main">
+        <div class="loading-screen">
+          <div class="spinner"></div>
+          <p>Carregando legislação oficial e banco validado...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL LEITOR DE LEGISLAÇÃO OFICIAL -->
+  <div id="lawReaderModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="lawReaderKicker">LEGISLAÇÃO OFICIAL — PORTAL DO PLANALTO</span>
+          <h2 id="lawReaderTitle" class="modal-title">Leitor de Dispositivos</h2>
+        </div>
+        <button class="icon-btn" id="btnCloseLawReader" aria-label="Fechar leitor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="lawReaderBody"></div>
+      <div class="modal-footer" id="lawReaderFooter"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SALVAR TREINAMENTO / SIMULADO -->
+  <div id="genericModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="genericModalTitle" class="modal-title">Configurar Sessão</h2>
+        <button class="icon-btn" id="btnCloseGenericModal" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="genericModalBody"></div>
+      <div class="modal-footer" id="genericModalFooter"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- DADOS OFICIAIS DAS LEIS (compatível com file:// sem CORS) -->
+
+  <!-- BANCO VALIDADO DE 5.250 QUESTÕES -->
+
+  <!-- MÓDULOS DA PLATAFORMA -->

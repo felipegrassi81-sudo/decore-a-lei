@@ -1,0 +1,7 @@
+[
+ {"capability":"code","source":"static HTML/JS app (app.js, analytics.js, database.js)","outcome":"hosted unchanged under public/decore, mounted by / route","status":"migrated","next_action":"none"},
+ {"capability":"records","source":"bundled laws (22) and question bank JS files","outcome":"shipped as static files","status":"migrated","next_action":"none"},
+ {"capability":"schema/auth/users","source":"none — no server database or accounts","outcome":"not applicable","status":"verified","next_action":"none"},
+ {"capability":"per-user progress","source":"browser IndexedDB/localStorage","outcome":"kept in browser, with JSON backup export/import","status":"migrated","next_action":"optional: move to Lovable Cloud with accounts"},
+ {"capability":"AI explanations","source":"user-configured endpoint/key in browser settings","outcome":"preserved as-is","status":"migrated","next_action":"none"}
+]
