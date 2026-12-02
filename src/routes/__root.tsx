@@ -9,9 +9,12 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "../context/auth-context";
+import { ThemeProvider } from "../context/theme-context";
 
 function NotFoundComponent() {
   return (
@@ -75,22 +78,32 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "DECORE A LEI" },
-      { name: "description", content: "Plataforma de questões de lei seca" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "DECORE A LEI" },
-      { property: "og:description", content: "Plataforma de questões de lei seca" },
+      { title: "DECORE A LEI — Plataforma de Questões de Lei Seca" },
+      {
+        name: "description",
+        content:
+          "Treine a lei seca com 5.250 questões validadas de CERTO ou ERRADO vinculadas a 22 diplomas oficiais do Portal do Planalto.",
+      },
+      { name: "author", content: "DECORE A LEI" },
+      { property: "og:title", content: "DECORE A LEI — Plataforma de Questões de Lei Seca" },
+      {
+        property: "og:description",
+        content:
+          "Treine a lei seca com 5.250 questões validadas de CERTO ou ERRADO vinculadas a 22 diplomas oficiais do Portal do Planalto.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=Lora:ital,wght@0,400..700;1,400..600&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -109,6 +122,11 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="pt-BR">
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('decore-theme');if(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);if(t==='dark'||t==='midnight'){document.documentElement.classList.add('dark');}}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body>
         {children}
@@ -123,8 +141,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ThemeProvider>
+        <AuthProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <Toaster position="bottom-right" richColors />
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
